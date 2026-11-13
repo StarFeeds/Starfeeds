@@ -6,7 +6,10 @@ import type { Idea } from "@/lib/api/types";
 import { DETAIL_FIELDS, EMPTY_DETAILS, LIMITS, cleanPastedText, composeBody, splitBody } from "@/lib/ideaBody";
 import { ROLES } from "@/lib/share";
 import { ShareOptions } from "@/components/ShareMenu";
-import { CATEGORIES } from "@/lib/categories";
+import { CATEGORIES, searchCategories } from "@/lib/categories";
+
+// Categories shown before the person searches or asks for the full list.
+const SHOWN_CATEGORIES = 8;
 
 type Visibility = "public" | "private";
 
@@ -74,6 +77,8 @@ export function MakePostModal({ open, onClose, onCreated, idea, onSaved }: MakeP
   const [category, setCategory] = useState<string | null>(
     idea && CATEGORIES.includes(idea.category) ? idea.category : null,
   );
+  const [categoryQuery, setCategoryQuery] = useState("");
+  const [allCategories, setAllCategories] = useState(false);
   const [visibility, setVisibility] = useState<Visibility>(
     idea?.visibility === "private" ? "private" : "public",
   );
@@ -167,6 +172,13 @@ export function MakePostModal({ open, onClose, onCreated, idea, onSaved }: MakeP
       setSubmitting(false);
     }
   };
+
+  const matchedCategories = searchCategories(categoryQuery);
+  const searching = categoryQuery.trim() !== "";
+  let shownCategories =
+    searching || allCategories ? matchedCategories : matchedCategories.slice(0, SHOWN_CATEGORIES);
+  // Keep the chosen category visible even when the search or short list hides it.
+  if (category && !shownCategories.includes(category)) shownCategories = [category, ...shownCategories];
 
   const fieldCls =
     "w-full px-4 border border-neutral-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition";
@@ -276,8 +288,23 @@ export function MakePostModal({ open, onClose, onCreated, idea, onSaved }: MakeP
 
           <div>
             <p className="text-xs font-semibold text-neutral-500 mb-2">Category (optional)</p>
+            <input
+              type="search"
+              aria-label="Search categories"
+              className={`${fieldCls} h-10 mb-2`}
+              placeholder="Search categories, e.g. payments, farming, AI"
+              maxLength={40}
+              value={categoryQuery}
+              onChange={(e) => setCategoryQuery(e.target.value)}
+              onKeyDown={(e) => {
+                // Enter picks the top match instead of submitting the post.
+                if (e.key !== "Enter") return;
+                e.preventDefault();
+                if (matchedCategories[0]) setCategory(matchedCategories[0]);
+              }}
+            />
             <div className="flex flex-wrap gap-2">
-              {CATEGORIES.map((c) => {
+              {shownCategories.map((c) => {
                 const active = category === c;
                 return (
                   <button
@@ -295,7 +322,24 @@ export function MakePostModal({ open, onClose, onCreated, idea, onSaved }: MakeP
                   </button>
                 );
               })}
+              {!searching && (
+                <button
+                  type="button"
+                  onClick={() => setAllCategories((v) => !v)}
+                  className="px-3 h-8 rounded-full text-sm font-semibold text-primary-700 hover:bg-primary-50"
+                >
+                  {allCategories ? "Show fewer" : `+${CATEGORIES.length - SHOWN_CATEGORIES} more`}
+                </button>
+              )}
             </div>
+            {searching && matchedCategories.length === 0 && (
+              <p className="text-xs text-neutral-500 mt-2">
+                No category matches &ldquo;{categoryQuery.trim()}&rdquo;.{" "}
+                <button type="button" onClick={() => setCategory("Other")} className="font-semibold text-primary-700">
+                  Use Other
+                </button>
+              </p>
+            )}
           </div>
 
           <div>
