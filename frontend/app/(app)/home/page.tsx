@@ -13,17 +13,7 @@ import { PushPrompt } from "@/components/PushPrompt";
 import { api } from "@/lib/api/client";
 import { Idea } from "@/lib/api/types";
 import { useAuth } from "@/lib/context/auth";
-
-const CATEGORIES = [
-  "All",
-  "Artificial Intelligence",
-  "Climate Tech",
-  "Education",
-  "Energy",
-  "Health",
-  "General",
-  "Other",
-];
+import { FILTER_CATEGORIES } from "@/lib/categories";
 
 // The default feed view is kept from the last visit and shown instantly,
 // then replaced by fresh results.
@@ -238,7 +228,7 @@ export default function HomePage() {
             onChange={(e) => setFilterCategory(e.target.value)}
             className="bg-transparent font-semibold text-neutral-900 focus:outline-none cursor-pointer"
           >
-            {CATEGORIES.map((c) => (
+            {FILTER_CATEGORIES.map((c) => (
               <option key={c}>{c}</option>
             ))}
           </select>

@@ -6,15 +6,7 @@ import type { Idea } from "@/lib/api/types";
 import { DETAIL_FIELDS, EMPTY_DETAILS, LIMITS, cleanPastedText, composeBody, splitBody } from "@/lib/ideaBody";
 import { ROLES } from "@/lib/share";
 import { ShareOptions } from "@/components/ShareMenu";
-
-const CATEGORIES = [
-  "Artificial Intelligence",
-  "Climate Tech",
-  "Education",
-  "Energy",
-  "Health",
-  "Other",
-];
+import { CATEGORIES } from "@/lib/categories";
 
 type Visibility = "public" | "private";
 
