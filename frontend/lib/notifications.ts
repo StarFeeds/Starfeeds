@@ -15,6 +15,7 @@ export function notificationHref(n: Linkable): string | null {
     return n.idea_id ? `/i/${n.idea_id}` : null;
   }
   if ((n.type === "comment" || n.type === "upvote") && n.idea_id) return `/i/${n.idea_id}`;
+  if (n.type === "checkin") return "/checkin";
   return null;
 }
 

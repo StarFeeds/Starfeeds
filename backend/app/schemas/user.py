@@ -64,3 +64,4 @@ class NotificationPrefsUpdate(BaseModel):
     show_online: bool | None = None
     email_activity: bool | None = None
     tips: bool | None = None
+    checkin: bool | None = None

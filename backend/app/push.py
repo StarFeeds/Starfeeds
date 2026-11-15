@@ -106,6 +106,8 @@ def notification_url(kind: str, text: str, idea_id: int | None) -> str:
         return f"/i/{idea_id}" if idea_id else "/notifications"
     if kind in ("comment", "upvote") and idea_id:
         return f"/i/{idea_id}"
+    if kind == "checkin":
+        return "/checkin"
     return "/notifications"
 
 

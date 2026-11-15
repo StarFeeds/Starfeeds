@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import sqlalchemy as sa
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import JSON, DateTime, String, Text
+from sqlalchemy import JSON, Date, DateTime, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin
@@ -21,6 +21,8 @@ DEFAULT_NOTIFICATION_PREFS: dict[str, bool] = {
     "email_activity": True,
     # "Getting started" nudges for members who haven't posted or joined yet.
     "tips": True,
+    # Weekly "time for your check-in" reminder.
+    "checkin": True,
 }
 
 
@@ -65,6 +67,8 @@ class User(Base, TimestampMixin):
     last_nudge_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     # When we last sent the weekly digest (see app/digest.py).
     last_digest_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Week (its Monday) we last reminded them to check in (see app/checkins.py).
+    checkin_reminded_week: Mapped[date | None] = mapped_column(Date, nullable=True)
 
     @property
     def show_online_status(self) -> bool:
@@ -75,7 +79,7 @@ class User(Base, TimestampMixin):
 
     def wants_notification(self, notif_type: str) -> bool:
         """Whether this user wants a notification of the given type."""
-        mapping = {"comment": "comments", "collab": "collab", "system": "announcements"}
+        mapping = {"comment": "comments", "collab": "collab", "system": "announcements", "checkin": "checkin"}
         key = mapping.get(notif_type)
         if key is None:
             return True  # e.g. "upvote" has no toggle — always deliver

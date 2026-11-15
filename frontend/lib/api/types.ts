@@ -9,6 +9,7 @@ export interface NotificationPrefs {
   show_online: boolean;
   email_activity?: boolean;
   tips?: boolean;
+  checkin?: boolean;
 }
 
 export interface User {
@@ -49,7 +50,7 @@ export interface Comment {
 
 export interface Notification {
   id: number;
-  type: "comment" | "upvote" | "collab" | "mention" | "system";
+  type: "comment" | "upvote" | "collab" | "mention" | "system" | "checkin";
   text: string;
   read: boolean;
   created_at: string;
@@ -290,4 +291,34 @@ export interface PartnerReport {
     created_at: string;
   }[];
   share_url: string | null;
+}
+
+/** A private weekly check-in (only its author and admins can read it). */
+export interface Checkin {
+  /** Monday (Lagos time) of the check-in week, YYYY-MM-DD. */
+  week: string;
+  shipped: string;
+  blocker: string | null;
+  next_step: string | null;
+  updated_at: string;
+}
+
+export interface MyCheckins {
+  week: string;
+  current: Checkin | null;
+  history: Checkin[];
+  streak: number;
+  total: number;
+}
+
+export interface AdminCheckin extends Checkin {
+  user: PublicUser;
+}
+
+export interface CheckinSummary {
+  week: string;
+  weeks: { week: string; checked_in: number; members: number; blocked: number }[];
+  total_checkins: number;
+  builders_ever: number;
+  streak_4_plus: number;
 }

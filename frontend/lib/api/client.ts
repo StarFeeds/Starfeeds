@@ -22,6 +22,10 @@ import {
   AdminIdeaList,
   PublicUser,
   GroupMessage,
+  AdminCheckin,
+  Checkin,
+  CheckinSummary,
+  MyCheckins,
   GroupSummary,
   PartnerInterest,
   PartnerLead,
@@ -545,6 +549,26 @@ export const api = {
       apiCall<PartnerReport>(`/admin/partners/report?ref=${encodeURIComponent(ref)}`, { requiresAuth: true }),
 
     partnerLeads: async (): Promise<PartnerLead[]> => apiCall<PartnerLead[]>("/admin/partners/leads", { requiresAuth: true }),
+    checkinSummary: async (weeks = 12): Promise<CheckinSummary> =>
+      apiCall<CheckinSummary>(`/admin/checkins/summary?weeks=${weeks}`, { requiresAuth: true }),
+    checkins: async (week?: string): Promise<AdminCheckin[]> =>
+      apiCall<AdminCheckin[]>(`/admin/checkins${week ? `?week=${week}` : ""}`, { requiresAuth: true }),
+    /** Every check-in as a CSV file. Call after another admin request, so the token is fresh. */
+    exportCheckins: async (): Promise<Blob> => {
+      const resp = await fetch(`${API_URL}/api/v1/admin/checkins/export.csv`, {
+        headers: { Authorization: `Bearer ${getAccessToken()}` },
+      });
+      if (!resp.ok) throw new Error("Couldn't download the check-ins");
+      return resp.blob();
+    },
+  },
+
+  checkins: {
+    /** Your check-ins: this week's (if any), recent weeks and your streak. */
+    mine: async (): Promise<MyCheckins> => apiCall<MyCheckins>("/me/checkins", { requiresAuth: true }),
+    /** Post or edit this week's check-in. */
+    save: async (data: { shipped: string; blocker?: string; next_step?: string }): Promise<Checkin> =>
+      apiCall<Checkin>("/me/checkin", { method: "PUT", body: JSON.stringify(data), requiresAuth: true }),
   },
 
   partners: {

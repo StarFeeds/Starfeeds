@@ -82,6 +82,7 @@ export default function SettingsPage() {
     important: np.important ?? true,
     email_activity: np.email_activity ?? true,
     tips: np.tips ?? true,
+    checkin: np.checkin ?? true,
   });
   const [visibility, setVisibility] = useState({
     publicProfile: np.public_profile ?? true,
@@ -204,6 +205,7 @@ export default function SettingsPage() {
           <ToggleRow label="Collaboration Requests" value={prefs.collab} onChange={() => toggle("collab")} />
           <ToggleRow label="Mentions in discussions" value={prefs.mentions} onChange={() => toggle("mentions")} comingSoon />
           <ToggleRow label="General Announcements" value={prefs.announcements} onChange={() => toggle("announcements")} />
+          <ToggleRow label="Weekly check-in reminder" value={prefs.checkin} onChange={() => toggle("checkin")} />
         </div>
 
         <h3 className="font-bold text-neutral-900 mt-5 mb-1">Email Preferences</h3>

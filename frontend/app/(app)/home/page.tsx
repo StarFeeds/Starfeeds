@@ -10,6 +10,7 @@ import { OnboardingChecklist } from "@/components/OnboardingChecklist";
 import { ExploreStepper } from "@/components/ExploreStepper";
 import { FeaturedIdea } from "@/components/FeaturedIdea";
 import { PushPrompt } from "@/components/PushPrompt";
+import { CheckinPrompt } from "@/components/CheckinPrompt";
 import { api } from "@/lib/api/client";
 import { Idea } from "@/lib/api/types";
 import { useAuth } from "@/lib/context/auth";
@@ -191,6 +192,7 @@ export default function HomePage() {
         <OnboardingChecklist steps={onboardingSteps} onDismiss={dismissOnboarding} />
       )}
 
+      <CheckinPrompt />
       <PushPrompt />
       <FeaturedIdea />
 
