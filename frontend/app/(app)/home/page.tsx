@@ -19,6 +19,7 @@ import { FILTER_CATEGORIES } from "@/lib/categories";
 // The default feed view is kept from the last visit and shown instantly,
 // then replaced by fresh results.
 const FEED_CACHE_KEY = "lm_feed";
+const PAGE_SIZE = 10;
 
 function readFeedCache(): Idea[] | null {
   try {
@@ -42,6 +43,9 @@ export default function HomePage() {
   const { user, isLoading: authLoading } = useAuth();
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [loading, setLoading] = useState(true);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sort, setSort] = useState<"recent" | "top">("recent");
   const [filterCategory, setFilterCategory] = useState("All");
@@ -98,14 +102,32 @@ export default function HomePage() {
     setError(null);
     try {
       const cat = filterCategory === "All" ? undefined : filterCategory;
-      const resp = await api.ideas.list(1, 10, cat, sort);
+      const resp = await api.ideas.list(1, PAGE_SIZE, cat, sort);
       setIdeas(resp.items);
+      setTotal(resp.total);
+      setPage(1);
       if (isDefaultView) writeFeedCache(resp.items);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch ideas");
       setIdeas([]);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadMore = async () => {
+    setLoadingMore(true);
+    try {
+      const cat = filterCategory === "All" ? undefined : filterCategory;
+      const next = page + 1;
+      const resp = await api.ideas.list(next, PAGE_SIZE, cat, sort);
+      setIdeas((prev) => [...prev, ...resp.items.filter((i) => !prev.some((p) => p.id === i.id))]);
+      setTotal(resp.total);
+      setPage(next);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load more projects");
+    } finally {
+      setLoadingMore(false);
     }
   };
 
@@ -293,9 +315,24 @@ export default function HomePage() {
               idea={idea}
               onUpvote={handleUpvote}
               onSave={handleSave}
-              onDelete={(id) => setIdeas((prev) => prev.filter((i) => i.id !== id))}
+              onDelete={(id) => {
+                setIdeas((prev) => prev.filter((i) => i.id !== id));
+                setTotal((t) => Math.max(0, t - 1));
+              }}
             />
           ))}
+          {ideas.length < total && (
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                onClick={loadMore}
+                disabled={loadingMore}
+                className="h-11 px-6 rounded-full border border-neutral-300 bg-white text-sm font-semibold text-neutral-700 hover:bg-neutral-50 disabled:opacity-50 transition"
+              >
+                {loadingMore ? "Loading…" : `Show more projects (${total - ideas.length})`}
+              </button>
+            </div>
+          )}
         </div>
       )}
 
